@@ -4,7 +4,10 @@ All notable changes to cryptarch are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.2.0] nagios-plugins-cryptarch - 2026-12-18
+
+First release of this repository: cryptarch 0.2.0 packaged as a Nagios /
+Icinga 2 plugin, as RPM `0.2.0-2` for AlmaLinux 9 / RHEL 9.
 
 ### Added
 
