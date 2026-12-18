@@ -1,5 +1,6 @@
 # Build output
 /cryptarch
+/check_cryptarch
 /dist/
 *.exe
 

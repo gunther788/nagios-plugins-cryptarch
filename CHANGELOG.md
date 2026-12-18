@@ -4,6 +4,31 @@ All notable changes to cryptarch are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- `check_cryptarch`, a Nagios / Icinga 2 check plugin built on the cryptarch
+  scanner. It checks one TLS endpoint (`-H`, `-p`), SSH service (`-S`) or
+  certificate file or directory (`-C`), and maps the 0-100 risk score to plugin
+  states with `-w`/`-c`, which take a severity name or a standard plugin range.
+  Output is a status line, long output listing what isn't quantum-safe, and
+  perfdata (`score`, findings by quantum verdict and by CNSA suite, `time`).
+  Optional `--require-cnsa 1.0|2.0` gate with a configurable state, plus
+  `--error-state`, `-t SECONDS[:STATE]`, `--exposure` and `--data-lifetime`.
+- Icinga 2 `CheckCommand "cryptarch"` (`contrib/icinga2/cryptarch.conf`) and
+  Nagios / Naemon command definitions (`contrib/nagios/cryptarch.cfg`).
+- RPM packaging for AlmaLinux 9 / RHEL 9 (`packaging/rpm/`): the
+  `nagios-plugins-cryptarch` package installs the plugin to
+  `/usr/lib64/nagios/plugins` and the CheckCommand to Icinga's
+  `plugins-contrib.d`; the `cryptarch` subpackage installs the CLI.
+  `make rpm`, `make rpm-docker`, and a GitHub Actions workflow that builds the
+  RPMs and attaches them to `v*` tag releases.
+
+### Changed
+
+- `cryptarch version` can be set at link time (`-X main.version=...`).
+
 ## [0.2.0] - 2026-12-03
 
 On 2 December 2026 NSA told National Security System owners, operators and

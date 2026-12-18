@@ -1,0 +1,63 @@
+name: rpm
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  el9:
+    runs-on: ubuntu-latest
+    container: almalinux:9
+    steps:
+      - name: Build tools
+        run: dnf -y install rpm-build make tar gzip findutils git
+
+      - uses: actions/checkout@v4
+
+      # AlmaLinux 9's golang may be older than the 1.26 this code needs.
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.26'
+          cache: false
+
+      - name: Build RPMs
+        run: make rpm RPMBUILD_OPTS="--without system_go"
+
+      - name: Install and smoke-test
+        run: |
+          dnf -y install dist/nagios-plugins-cryptarch-*.el9.x86_64.rpm dist/cryptarch-*.el9.x86_64.rpm
+          /usr/lib64/nagios/plugins/check_cryptarch --version
+          cryptarch version
+          rc=0; /usr/lib64/nagios/plugins/check_cryptarch -C /etc/pki/tls/certs -w critical -c 100 || rc=$?
+          test "$rc" -eq 0
+          test -f /usr/share/icinga2/include/plugins-contrib.d/cryptarch.conf
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rpms-el9
+          path: dist/*.rpm
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: el9
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: rpms-el9
+          path: dist
+      - name: Attach RPMs to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 \
+            || gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --notes "RPMs for AlmaLinux 9 / RHEL 9."
+          gh release upload "$GITHUB_REF_NAME" dist/*.rpm --repo "$GITHUB_REPOSITORY" --clobber

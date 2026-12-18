@@ -22,7 +22,8 @@ import (
 	"github.com/jhammant/cryptarch/internal/scan"
 )
 
-const version = "0.2.0"
+// version is overridden at build time with -ldflags "-X main.version=...".
+var version = "0.2.0"
 
 func main() {
 	os.Exit(run(os.Args[1:], os.Stdout, os.Stderr))

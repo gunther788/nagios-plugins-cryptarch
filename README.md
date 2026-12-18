@@ -162,6 +162,7 @@ Or build from source:
 git clone https://github.com/jhammant/cryptarch
 cd cryptarch
 go build -o cryptarch ./cmd/cryptarch
+go build -o check_cryptarch ./cmd/check_cryptarch   # the Nagios / Icinga 2 plugin
 ```
 
 ## Usage
@@ -205,7 +206,26 @@ cryptarch explain SecP384r1MLKEM1024
 | `--fail-on SEV` | — | Exit non-zero if any asset reaches `low`/`medium`/`high`/`critical` |
 | `--require-cnsa LEVEL` | — | Exit non-zero if any finding falls short of CNSA `1.0` or `2.0` (unknown counts as short) |
 
-## What it detects
+## Nagios / Icinga 2 plugin
+
+`check_cryptarch` wraps the same scanner as a standard monitoring plugin. It
+checks one TLS endpoint, SSH service or certificate store per service and
+returns OK/WARNING/CRITICAL/UNKNOWN from the risk score, with long output and
+perfdata. An Icinga 2 `CheckCommand` and Nagios command definitions are in
+[`contrib/`](contrib/). RPMs for AlmaLinux 9 / RHEL 9 are built from
+[`packaging/rpm/`](packaging/rpm/) (`make rpm-docker`).
+
+```bash
+check_cryptarch -H www.example.com                    # WARNING at HIGH, CRITICAL at CRITICAL
+check_cryptarch -H bastion.example.com -S -w medium   # SSH
+check_cryptarch -H vpn.example.com --require-cnsa 1.0 --cnsa-state critical
+check_cryptarch -C /etc/pki/tls/certs -w critical -c 100
+```
+
+See [docs/nagios-icinga.md](docs/nagios-icinga.md) for every option, the
+Icinga 2 variables and example services.
+
+
 
 - **TLS** — negotiated version and cipher suite; leaf-certificate public key and
   signature algorithm; which of the three RFC 10024 post-quantum hybrids
