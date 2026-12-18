@@ -11,7 +11,7 @@
 
 Name:           nagios-plugins-cryptarch
 Version:        0.2.0
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Nagios/Icinga plugin that checks TLS, SSH and certificates for quantum risk
 
 License:        Apache-2.0
@@ -31,8 +31,21 @@ model. It reports a Nagios plugin state, long output listing what to fix and
 performance data, and can optionally alert when findings fall short of NSA's
 CNSA 1.0 or 2.0 suites.
 
-The package also ships an Icinga 2 CheckCommand ("cryptarch") that is loaded
-through the standard plugins-contrib include.
+The Icinga 2 CheckCommand is in the %{name}-icinga2 subpackage.
+
+%package icinga2
+Summary:        Icinga 2 CheckCommand definition for check_cryptarch
+BuildArch:      noarch
+Requires:       %{name} = %{version}-%{release}
+# icinga2-common owns /usr/share/icinga2/include (0750 icinga:icinga) and
+# plugins-contrib.d. Requiring it makes it install first, so this package
+# only adds its file and never creates those directories itself.
+Requires:       icinga2-common
+
+%description icinga2
+Icinga 2 CheckCommand "cryptarch" for check_cryptarch, installed into
+plugins-contrib.d so the stock `include <plugins-contrib>` in icinga2.conf
+loads it.
 
 %package -n cryptarch
 Summary:        Live cryptographic discovery with quantum risk scoring and CBOM output
@@ -81,9 +94,10 @@ install -D -m 0644 contrib/icinga2/cryptarch.conf \
 %dir %{_libdir}/nagios
 %dir %{plugindir}
 %{plugindir}/check_cryptarch
-%dir %{_datadir}/icinga2
-%dir %{_datadir}/icinga2/include
-%dir %{_datadir}/icinga2/include/plugins-contrib.d
+
+%files icinga2
+# Only the file: the directories belong to icinga2-common, with its own
+# owner and mode, and listing them here conflicts with it.
 %{_datadir}/icinga2/include/plugins-contrib.d/cryptarch.conf
 
 %files -n cryptarch
@@ -91,6 +105,11 @@ install -D -m 0644 contrib/icinga2/cryptarch.conf \
 %{_bindir}/cryptarch
 
 %changelog
+* Fri Dec 18 2026 nagios-plugins-cryptarch maintainers - 0.2.0-2
+- Move the Icinga 2 CheckCommand to a nagios-plugins-cryptarch-icinga2
+  subpackage that requires icinga2-common and no longer owns
+  /usr/share/icinga2/include, which conflicted with icinga2-common
+
 * Fri Dec 18 2026 nagios-plugins-cryptarch maintainers - 0.2.0-1
 - Add check_cryptarch, a Nagios / Icinga 2 plugin built on cryptarch 0.2.0
 - Ship an Icinga 2 CheckCommand and Nagios command definitions

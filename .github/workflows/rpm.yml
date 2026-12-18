@@ -31,12 +31,15 @@ jobs:
 
       - name: Install and smoke-test
         run: |
-          dnf -y install dist/nagios-plugins-cryptarch-*.el9.x86_64.rpm dist/cryptarch-*.el9.x86_64.rpm
+          dnf -y install dist/nagios-plugins-cryptarch-0*.el9.x86_64.rpm dist/cryptarch-*.el9.x86_64.rpm
           /usr/lib64/nagios/plugins/check_cryptarch --version
           cryptarch version
           rc=0; /usr/lib64/nagios/plugins/check_cryptarch -C /etc/pki/tls/certs -w critical -c 100 || rc=$?
           test "$rc" -eq 0
-          test -f /usr/share/icinga2/include/plugins-contrib.d/cryptarch.conf
+          rpm -qlp dist/nagios-plugins-cryptarch-icinga2-*.noarch.rpm | grep -qx /usr/share/icinga2/include/plugins-contrib.d/cryptarch.conf
+          # The subpackage must own no icinga2-common directory (they differ
+          # in owner/mode and rpm reports a file conflict).
+          ! rpm -qlp dist/nagios-plugins-cryptarch-icinga2-*.noarch.rpm | grep -vx /usr/share/icinga2/include/plugins-contrib.d/cryptarch.conf
 
       - uses: actions/upload-artifact@v4
         with:

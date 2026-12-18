@@ -20,8 +20,10 @@ All notable changes to cryptarch are listed here. The format follows
   Nagios / Naemon command definitions (`contrib/nagios/cryptarch.cfg`).
 - RPM packaging for AlmaLinux 9 / RHEL 9 (`packaging/rpm/`): the
   `nagios-plugins-cryptarch` package installs the plugin to
-  `/usr/lib64/nagios/plugins` and the CheckCommand to Icinga's
-  `plugins-contrib.d`; the `cryptarch` subpackage installs the CLI.
+  `/usr/lib64/nagios/plugins`; `nagios-plugins-cryptarch-icinga2` (requires
+  `icinga2-common`) adds the CheckCommand to Icinga's `plugins-contrib.d`
+  without owning Icinga's directories; the `cryptarch` subpackage installs
+  the CLI.
   `make rpm`, `make rpm-docker`, and a GitHub Actions workflow that builds the
   RPMs and attaches them to `v*` tag releases.
 

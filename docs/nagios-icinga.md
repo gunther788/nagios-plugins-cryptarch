@@ -8,13 +8,15 @@ line, long output and performance data. It follows the
 ## Install on AlmaLinux 9 / RHEL 9
 
 ```bash
-dnf install ./nagios-plugins-cryptarch-0.2.0-1.el9.x86_64.rpm
+dnf install ./nagios-plugins-cryptarch-0.2.0-2.el9.x86_64.rpm
+# on Icinga 2 hosts, also the CheckCommand (needs icinga2-common):
+dnf install ./nagios-plugins-cryptarch-icinga2-0.2.0-2.el9.noarch.rpm
 ```
 
 | Path | What |
 |------|------|
 | `/usr/lib64/nagios/plugins/check_cryptarch` | the plugin |
-| `/usr/share/icinga2/include/plugins-contrib.d/cryptarch.conf` | Icinga 2 `CheckCommand "cryptarch"` |
+| `/usr/share/icinga2/include/plugins-contrib.d/cryptarch.conf` | Icinga 2 `CheckCommand "cryptarch"`, in the `nagios-plugins-cryptarch-icinga2` subpackage |
 | `/usr/share/doc/nagios-plugins-cryptarch/cryptarch.cfg` | Nagios / Naemon command definitions |
 | `/usr/bin/cryptarch` | the full CLI, in the separate `cryptarch` subpackage |
 
@@ -108,9 +110,10 @@ Performance data:
 
 ## Icinga 2
 
-The RPM installs `CheckCommand "cryptarch"` into `plugins-contrib.d`, which the
-stock `include <plugins-contrib>` line in `/etc/icinga2/icinga2.conf` already
-loads. On other installs, copy `contrib/icinga2/cryptarch.conf` into
+The `nagios-plugins-cryptarch-icinga2` subpackage installs
+`CheckCommand "cryptarch"` into `plugins-contrib.d`, which the stock
+`include <plugins-contrib>` line in `/etc/icinga2/icinga2.conf` already loads.
+It requires `icinga2-common`, which owns that directory. On other installs, copy `contrib/icinga2/cryptarch.conf` into
 `/etc/icinga2/conf.d/`.
 
 | Custom variable | Option |
