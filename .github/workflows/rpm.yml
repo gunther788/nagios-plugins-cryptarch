@@ -32,7 +32,8 @@ jobs:
       - name: Install and smoke-test
         run: |
           dnf -y install dist/nagios-plugins-cryptarch-0*.el9.x86_64.rpm dist/cryptarch-*.el9.x86_64.rpm
-          /usr/lib64/nagios/plugins/check_cryptarch --version
+          # Like the stock monitoring plugins, --version exits 3 (UNKNOWN).
+          /usr/lib64/nagios/plugins/check_cryptarch --version | grep -x 'check_cryptarch [0-9.]*'
           cryptarch version
           rc=0; /usr/lib64/nagios/plugins/check_cryptarch -C /etc/pki/tls/certs -w critical -c 100 || rc=$?
           test "$rc" -eq 0
