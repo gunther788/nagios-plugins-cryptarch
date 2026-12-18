@@ -61,7 +61,10 @@ Bill of Materials and a SARIF report.
 
 %build
 export CGO_ENABLED=0
-export GOFLAGS="-trimpath -mod=readonly"
+# -buildvcs=false: the build tree can sit inside a git checkout (make rpm),
+# which Go would otherwise try to stamp into the binary, and which git refuses
+# to read when owned by another user (as in CI containers).
+export GOFLAGS="-trimpath -mod=readonly -buildvcs=false"
 export GOTOOLCHAIN=local
 export GOPROXY=off
 # A GNU build-id note, as Fedora/EL go-rpm-macros add: EL9's rpmbuild stops
